@@ -8,8 +8,6 @@ import { Text, View } from 'react-native'
 export default function HomePage() {
   const { user } = useUser()
   const { session } = useSession()
-  const router = useRouter()
-  console.log(session?.currentTask)
 
   return (
     <View className='bg-background flex-1' >

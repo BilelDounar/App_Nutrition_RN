@@ -68,7 +68,6 @@ export default function AddScreen() {
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastBarcodeRef = useRef<string | null>(null);
 
-    // Charger les produits ajoutés et le type de repas au démarrage
     useEffect(() => {
         loadStoredData();
     }, []);
@@ -188,7 +187,6 @@ export default function AddScreen() {
         setAddedProducts(updatedProducts);
         await saveToStorage(updatedProducts, selectedMeal);
 
-        // Reset la recherche pour afficher les produits ajoutés
         setQuery('');
         setResults([]);
     };

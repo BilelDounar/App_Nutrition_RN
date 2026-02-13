@@ -39,16 +39,6 @@ export default function CameraScreen() {
         );
     }
 
-    const takePicture = async () => {
-        if (cameraRef.current) {
-            const photo = await cameraRef.current.takePictureAsync({
-                quality: 0.8,
-                base64: false,
-            });
-            console.log('Photo prise :', photo?.uri);
-        }
-    };
-
     const toggleCameraFacing = () => {
         setFacing((current) => (current === 'back' ? 'front' : 'back'));
     };
