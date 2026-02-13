@@ -27,8 +27,8 @@ export default function HomePage() {
                 'Utilisateur'},</Text>
             </View>
             <View className='w-full py-5 shadow-lg justify-center items-center mt-4 rounded-lg'>
-              <View className='rounded-full bg-[#4caf4f20] h-18 w-18 justify-center items-center'>
-                <MaterialCommunityIcons name="account" color="#4caf50" size={34} />
+              <View className='rounded-full bg-primary/10 h-18 w-18 justify-center items-center'>
+                <MaterialCommunityIcons name="account" color="#ac092c" size={34} />
               </View>
               <Text className='text-black text-base font-bold mt-2'>{user?.emailAddresses[0].emailAddress ||
                 'Utilisateur'}</Text>

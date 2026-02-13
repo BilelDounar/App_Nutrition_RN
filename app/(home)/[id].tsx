@@ -13,6 +13,9 @@ interface Product {
     image_url: string;
     nutriments: {
         'energy-kcal_100g'?: number;
+        proteins_100g?: number;
+        carbohydrates_100g?: number;
+        fat_100g?: number;
     };
 }
 
@@ -37,6 +40,21 @@ const getProductName = (product: Product): string => {
         product.product_name_fr?.trim() ||
         product.product_name_en?.trim() ||
         'Produit sans nom'
+    );
+};
+
+const computeTotals = (products: AddedProduct[]) => {
+    return products.reduce(
+        (totals, product) => {
+            const nutriments = product.nutriments || {};
+            return {
+                calories: totals.calories + (nutriments['energy-kcal_100g'] || 0),
+                protein: totals.protein + (nutriments.proteins_100g || 0),
+                carbs: totals.carbs + (nutriments.carbohydrates_100g || 0),
+                fat: totals.fat + (nutriments.fat_100g || 0),
+            };
+        },
+        { calories: 0, protein: 0, carbs: 0, fat: 0 }
     );
 };
 
@@ -103,69 +121,138 @@ export default function Detail() {
         );
     }
 
+    const totals = computeTotals(meal.products);
+
     return (
-        <View className="flex-1 bg-background px-4 pt-6">
-            <View className="flex-row justify-between items-center mb-4">
-                <Text className="text-base font-bold text-black">Detail du repas</Text>
-                <Pressable
-                    onPress={handleDeleteMeal}
-                    className="border border-red-200 px-3 py-1.5 rounded-full"
-                >
-                    <Text className="text-xs font-semibold text-red-500">Supprimer</Text>
-                </Pressable>
+        <View className="flex-1 bg-background px-4 pt-4">
+
+            <Text className="text-xl font-bold text-black">{meal.mealType}</Text>
+            <Text className="text-xs text-gray-400">{formatDate(meal.createdAt)}</Text>
+
+            <View className="flex-col justify-start items-start mt-2 shadow-lg p-4 bg-white rounded-2xl mb-4">
+
+                <Text className="text-lg font-bold text-black mb-4">
+                    Total Nutritionnel
+                </Text>
+                <View className="flex-row items-center gap-x-2">
+                    <View className="border-2 border-primary rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                        <Text className="text-xs font-bold text-primary">
+                            {Math.round(totals.calories)} kcal
+                        </Text>
+                        <Text className="text-xs font-medium text-gray-500">
+                            Calories
+                        </Text>
+                    </View>
+                    <View className="border-2 border-blue-500 rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                        <Text className="text-xs font-semibold text-blue-500">
+                            {Math.round(totals.protein)} g
+                        </Text>
+                        <Text className="text-xs font-medium text-gray-500">
+                            Proteines
+                        </Text>
+                    </View>
+                    <View className="border-2 border-orange-300 rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                        <Text className="text-xs font-semibold text-orange-300">
+                            {Math.round(totals.carbs)} g
+                        </Text>
+                        <Text className="text-xs font-medium text-gray-500">
+                            Glucides
+                        </Text>
+                    </View>
+                    <View className="border-2 border-red-400 rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                        <Text className="text-xs font-semibold text-red-400">
+                            {Math.round(totals.fat)} g
+                        </Text>
+                        <Text className="text-xs font-medium text-gray-500">
+                            Lipides
+                        </Text>
+                    </View>
+
+                </View>
             </View>
 
-            <View className="bg-white rounded-2xl px-4 py-4 mb-4">
-                <View className="flex-row justify-between items-start">
-                    <Text className="text-xl font-bold text-black">{meal.mealType}</Text>
-                    <Text className="text-xl font-bold text-primary">
-                        {Math.round(meal.totalCalories)} kcal
-                    </Text>
-                </View>
-                <View className="flex-row justify-between items-center mt-2">
-                    <Text className="text-xs text-gray-400">{formatDate(meal.createdAt)}</Text>
-                    <Text className="text-xs text-gray-400">
-                        {meal.itemsCount} aliment{meal.itemsCount > 1 ? 's' : ''}
-                    </Text>
-                </View>
-            </View>
-
-            <Text className="text-base font-bold text-black mb-3">Aliments</Text>
+            <Text className="text-base font-bold text-black mb-3">Aliments ({meal.products.length})</Text>
 
             <FlatList
                 data={meal.products}
                 keyExtractor={(item) => `${item.code}-${item.addedAt}`}
                 renderItem={({ item }) => {
                     const name = getProductName(item);
-                    const kcal = item.nutriments?.['energy-kcal_100g'];
+                    const nutriments = item.nutriments || {};
+                    const kcal = nutriments['energy-kcal_100g'] || 0;
+                    const protein = nutriments.proteins_100g || 0;
+                    const carbs = nutriments.carbohydrates_100g || 0;
+                    const fat = nutriments.fat_100g || 0;
 
                     return (
-                        <View className="flex-row items-center bg-white rounded-2xl px-3 py-3 mb-2">
-                            <Image
-                                source={
-                                    item.image_url
-                                        ? { uri: item.image_url }
-                                        : { uri: 'https://via.placeholder.com/100x100.png?text=?' }
-                                }
-                                className="h-12 w-12 rounded-xl bg-gray-100"
-                                resizeMode="contain"
-                            />
-
-                            <View className="flex-1 ml-3">
-                                <Text className="text-sm font-bold text-black" numberOfLines={1}>
-                                    {name}
-                                </Text>
-                                <Text className="text-xs text-gray-400 mt-0.5" numberOfLines={1}>
-                                    {item.brands || 'Marque inconnue'}
-                                    {kcal ? ` · ${Math.round(kcal)} kcal/100g` : ''}
-                                </Text>
+                        <View className="flex-col items-center bg-white rounded-2xl px-3 py-3 mb-4">
+                            <View className="flex-row items-center bg-white rounded-2xl px-3 py-3 mb-2">
+                                <Image
+                                    source={
+                                        item.image_url
+                                            ? { uri: item.image_url }
+                                            : { uri: 'https://via.placeholder.com/100x100.png?text=?' }
+                                    }
+                                    className="h-12 w-12 rounded-xl bg-gray-100"
+                                    resizeMode="contain"
+                                />
+                                <View className="ml-3 flex-1">
+                                    <Text className="text-base font-bold text-black" numberOfLines={2} ellipsizeMode="tail">
+                                        {name}
+                                    </Text>
+                                    <Text className="text-xs text-gray-400 mt-0.5" numberOfLines={1}>
+                                        {item.brands || 'Marque inconnue'}
+                                    </Text>
+                                </View>
                             </View>
-                        </View>
-                    );
+                            <View className="flex-row items-center gap-x-2">
+                                <View className="border-2 border-primary rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                                    <Text className="text-xs font-bold text-primary">
+                                        {Math.round(kcal)} kcal
+                                    </Text>
+                                    <Text className="text-xs font-medium text-gray-500">
+                                        Calories
+                                    </Text>
+                                </View>
+                                <View className="border-2 border-blue-500 rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                                    <Text className="text-xs font-semibold text-blue-500">
+                                        {Math.round(protein)} g
+                                    </Text>
+                                    <Text className="text-xs font-medium text-gray-500">
+                                        Proteines
+                                    </Text>
+                                </View>
+                                <View className="border-2 border-orange-300 rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                                    <Text className="text-xs font-semibold text-orange-300">
+                                        {Math.round(carbs)} g
+                                    </Text>
+                                    <Text className="text-xs font-medium text-gray-500">
+                                        Glucides
+                                    </Text>
+                                </View>
+                                <View className="border-2 border-red-400 rounded-2xl flex-1 max-h-15 px-1 py-4 justify-center items-center">
+                                    <Text className="text-xs font-semibold text-red-400">
+                                        {Math.round(fat)} g
+                                    </Text>
+                                    <Text className="text-xs font-medium text-gray-500">
+                                        Lipides
+                                    </Text>
+                                </View>
+
+                            </View>
+                        </View>);
                 }}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 120 }}
+                contentContainerStyle={{ paddingBottom: 10 }}
             />
-        </View>
+
+
+            <Pressable
+                onPress={handleDeleteMeal}
+                className=" bg-red-500 px-3 mb-2 rounded-2xl justify-center items-center py-4"
+            >
+                <Text className="text-xs font-semibold text-white">Supprimer</Text>
+            </Pressable>
+        </View >
     );
 }

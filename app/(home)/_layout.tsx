@@ -1,7 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
 import Entypo from '@expo/vector-icons/Entypo';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { router, Tabs } from 'expo-router';
+import { Pressable, Text } from 'react-native';
 import '../../global.css';
 
 export default function Layout() {
@@ -10,7 +11,7 @@ export default function Layout() {
       screenOptions={{
         headerShown: true,
         animation: 'fade',
-        tabBarActiveTintColor: '#4caf50',
+        tabBarActiveTintColor: '#ac092c',
       }}
     >
       <Tabs.Screen name="index" options={{
@@ -36,8 +37,18 @@ export default function Layout() {
       <Tabs.Screen name="[id]" options={{
         href: null,
         headerShown: true,
-        title: 'Détail du repas'
+        title: 'Détail du repas',
+        headerLeft: () => (
+          <Pressable
+            onPress={() => router.back()}
+            className="flex-row items-center ml-2 px-2 py-1.5 rounded-full bg-primary/10"
+          >
+            <Ionicons name="chevron-back" size={22} color="#111827" />
+            <Text className="text-sm font-semibold text-black">Retour</Text>
+          </Pressable>
+        ),
       }} />
+
       <Tabs.Screen name="add/camera" options={{
         href: null,
         headerShown: false,
